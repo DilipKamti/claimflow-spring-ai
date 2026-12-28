@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClaimFlow — Corporate Expense &amp; Reimbursement Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ================= LOGIN SCREEN ================= -->
+  <section id="loginScreen">
+    <div class="login-hero">
+      <div class="hero-brand">
+        <div class="hero-logo">CF</div>
+        <h1>ClaimFlow</h1>
+      </div>
+      <div class="hero-body">
+        <h2>Corporate Expense &amp; Reimbursement, Simplified.</h2>
+        <p>Submit travel, home Wi-Fi, WFH setup, meal, and learning claims in seconds. Compliant claims are approved
+          instantly while high-value requests route directly to your reporting manager.</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>Instant</strong><span>Policy Verification</span></div>
+          <div class="hero-stat"><strong>₹5,000</strong><span>Auto-Approval Cap</span></div>
+          <div class="hero-stat"><strong>6 Policies</strong><span>Always Up to Date</span></div>
+        </div>
+      </div>
+      <div class="hero-foot">&copy; 2026 ClaimFlow Corporate Finance Portal</div>
+    </div>
+
+    <div class="login-panel">
+      <div class="login-box">
+        <h3>Sign in to your account</h3>
+        <p class="sub">Use your corporate email and password to access your portal.</p>
+        <div id="loginError" class="err-msg"></div>
+
+        <form id="loginForm">
+          <div class="field">
+            <label for="emailInput">Work Email</label>
+            <input id="emailInput" type="email" placeholder="name@claimflow.com" required />
+          </div>
+          <div class="field">
+            <label for="passInput">Password</label>
+            <input id="passInput" type="password" placeholder="Enter your password" required />
+          </div>
+          <button class="btn-primary btn-full" id="loginBtn" type="submit">Sign In</button>
+        </form>
+
+        <div class="dir-box">
+          <label for="quickSelect">Quick Account Selector (10 Employees &amp; 5 Managers)</label>
+          <select id="quickSelect" onchange="fillFromDirectory(this.value)">
+            <option value="">Select an employee or manager to auto-fill...</option>
+          </select>
+          <div class="dir-hint">Default passwords: <code>emp123</code> (Employees) &bull; <code>manager123</code>
+            (Managers)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AUTHENTICATED PORTAL ================= -->
+  <section id="appShell">
+    <aside class="sidebar">
+      <div class="hero-brand">
+        <div class="hero-logo" style="width:34px;height:34px;font-size:0.95rem;">CF</div>
+        <h1 style="font-size:1.05rem;">ClaimFlow</h1>
+      </div>
+
+      <div class="user-chip">
+        <strong id="sideName">-</strong>
+        <span id="sideTitle">-</span>
+        <span class="role-pill" id="sideRole">-</span>
+      </div>
+
+      <nav class="nav" id="navMenu"></nav>
+
+      <div class="sidebar-bottom">
+        <button class="btn-ghost" onclick="resetDemo()">Reset Demo Data</button>
+        <button class="btn-ghost" style="color:#fca5a5;" onclick="logout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="topTitle">Dashboard</h2>
+          <p id="topSub">Corporate Expense &amp; Reimbursement Portal</p>
+        </div>
+        <button class="btn-outline" onclick="refreshAll()">Refresh</button>
+      </header>
+
+      <div class="content">
+        <!-- EMPLOYEE WORKSPACE -->
+        <div id="pane-emp-desk" class="tab-pane">
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-label">Monthly Allowance</div>
+              <div class="kpi-val" id="eBudget">₹0</div>
+              <div class="kpi-sub" id="eMgrLbl">Reporting Manager: —</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Spent This Month</div>
+              <div class="kpi-val" id="eSpent">₹0</div>
+              <div class="bar-bg">
+                <div class="bar-fill" id="eBar"></div>
+              </div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Remaining Balance</div>
+              <div class="kpi-val" style="color:var(--green)" id="eRem">₹0</div>
+              <div class="kpi-sub">Available this cycle</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Submitted Claims</div>
+              <div class="kpi-val" id="eCount">0</div>
+              <div class="kpi-sub">Tracked in real time</div>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Expense Assistant</h3><span>Instant Policy Check &amp; Filing</span>
+              </div>
+              <div class="chat-log" id="empChatLog"></div>
+              <div class="scenarios">
+                <button
+                  onclick="sendChat('emp', 'I paid ₹1,299 for my Airtel Xstream home Wi-Fi broadband bill this month. Please submit my claim.')">Home
+                  Wi-Fi Bill (₹1,299)</button>
+                <button
+                  onclick="sendChat('emp', 'I spent ₹1,200 on a client dinner in Bengaluru. Please check policy and submit.')">Client
+                  Dinner (₹1,200)</button>
+                <button
+                  onclick="sendChat('emp', 'Submit a ₹2,200 claim for team drinks and alcohol at a pub.')">Disallowed
+                  Item</button>
+                <button
+                  onclick="sendChat('emp', 'I spent ₹11,500 on a 2-night hotel stay in Mumbai for a client summit. Please submit.')">Hotel
+                  Stay (₹11,500)</button>
+                <button
+                  onclick="sendChat('emp', 'What is the monthly home Wi-Fi limit and are OTT bundles covered?')">Wi-Fi
+                  Policy Question</button>
+              </div>
+              <div id="attachBar" class="attach-bar">
+                <span id="attachName">receipt.png</span>
+                <button type="button" onclick="clearReceipt()">&times; Remove</button>
+              </div>
+              <form class="chat-form" onsubmit="handleChatSubmit(event, 'emp')">
+                <input id="receiptFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none;"
+                  onchange="onReceiptPicked(this)" />
+                <button class="btn-attach" type="button" onclick="document.getElementById('receiptFile').click()">Attach
+                  Receipt</button>
+                <input id="empChatInput" type="text"
+                  placeholder="Describe your expense, add a receipt note, or ask a policy question..." />
+                <button class="btn-primary" id="empSendBtn" type="submit">Submit</button>
+              </form>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head" style="flex-wrap:wrap;gap:8px;">
+                <h3>My Recent Claims</h3>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <input type="date" id="empFromDate"
+                    style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;" />
+                  <span style="font-size:0.78rem;color:#64748b;">to</span>
+                  <input type="date" id="empToDate"
+                    style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;" />
+                  <button type="button" id="empFilterBtn" class="btn-outline"
+                    style="padding:4px 10px;font-size:0.78rem;" onclick="refreshAll()">Filter</button>
+                  <button type="button" class="btn-outline" style="padding:4px 10px;font-size:0.78rem;"
+                    onclick="clearEmpDates()">Clear</button>
+                  <span id="empFilterLoader" class="filter-loader" style="display:none;">
+                    <span class="spinner"></span>
+                    <span>Loading...</span>
+                    <button type="button" class="btn-cancel-filter" onclick="cancelFilterRequest()">Cancel</button>
+                  </span>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="claims-table">
+                  <thead>
+                    <tr>
+                      <th>Claim ID</th>
+                      <th>Category</th>
+                      <th>Amount</th>
+                      <th>Applied Date</th>
+                      <th>Status</th>
+                      <th>Updated Date</th>
+                      <th>Note</th>
+                      <th class="center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="empClaimsBody">
+                    <tr>
+                      <td colspan="8" class="empty-cell">No claims found for the selected dates.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MANAGER: APPROVAL QUEUE -->
+        <div id="pane-mgr-queue" class="tab-pane">
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-label">Pending Approvals</div>
+              <div class="kpi-val" id="mPending">0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Approved Claims</div>
+              <div class="kpi-val" id="mApproved">0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Rejected Claims</div>
+              <div class="kpi-val" id="mRejected">0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Team Members</div>
+              <div class="kpi-val" id="mTeamCount">0</div>
+            </div>
+          </div>
+          <div class="queue-grid" id="queueGrid"></div>
+        </div>
+
+        <!-- MANAGER: TEAM AUDIT -->
+        <div id="pane-mgr-audit" class="tab-pane">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Team Monthly Budgets</h3><span>Allowance utilisation</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Role</th>
+                    <th>Monthly Budget</th>
+                    <th>Spent</th>
+                    <th>Remaining</th>
+                  </tr>
+                </thead>
+                <tbody id="mgrEmpBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head" style="flex-wrap:wrap;gap:8px;">
+              <h3>Team Claims Ledger</h3>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <input type="date" id="mgrFromDate"
+                  style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;" />
+                <span style="font-size:0.78rem;color:#64748b;">to</span>
+                <input type="date" id="mgrToDate"
+                  style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.78rem;" />
+                <button type="button" id="mgrFilterBtn" class="btn-outline" style="padding:4px 10px;font-size:0.78rem;"
+                  onclick="refreshAll()">Filter</button>
+                <button type="button" class="btn-outline" style="padding:4px 10px;font-size:0.78rem;"
+                  onclick="clearMgrDates()">Clear</button>
+                <button type="button" class="btn-outline" style="padding:4px 10px;font-size:0.78rem;"
+                  onclick="exportAuditCsv()">Export CSV</button>
+                <span id="mgrFilterLoader" class="filter-loader" style="display:none;">
+                  <span class="spinner"></span>
+                  <span>Loading...</span>
+                  <button type="button" class="btn-cancel-filter" onclick="cancelFilterRequest()">Cancel</button>
+                </span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Claim ID</th>
+                    <th>Employee</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Reviewed By</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="mgrLedgerBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- MANAGER: POLICY ASSISTANT -->
+        <div id="pane-mgr-ai" class="tab-pane">
+          <div class="panel" style="max-width:860px;">
+            <div class="panel-head">
+              <h3>Policy Reference Assistant</h3><span>Verify corporate rules before approving</span>
+            </div>
+            <div class="chat-log" id="mgrChatLog"></div>
+            <div class="scenarios">
+              <button
+                onclick="sendChat('mgr', 'What is the monthly home Wi-Fi and mobile telecom reimbursement cap?')">Wi-Fi
+                &amp; Mobile Caps</button>
+              <button
+                onclick="sendChat('mgr', 'What are the rules for cloud certifications above ₹5,000?')">Certification
+                Policy</button>
+              <button onclick="sendChat('mgr', 'What is the late-shift office cab reimbursement limit?')">Late-Shift Cab
+                Rule</button>
+            </div>
+            <form class="chat-form" onsubmit="handleChatSubmit(event, 'mgr')">
+              <input id="mgrChatInput" type="text" placeholder="Ask a corporate expense policy question..." required />
+              <button class="btn-primary" id="mgrSendBtn" type="submit">Ask</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- SHARED: CORPORATE POLICIES -->
+        <div id="pane-policies" class="tab-pane">
+          <div class="policy-grid" id="policyGrid"></div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- WITHDRAW CLAIM MODAL -->
+  <div id="withdrawModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h4>Withdraw Expense Claim?</h4>
+      <p>Claim <strong id="wmClaimId"></strong> (<span id="wmAmount"></span>) will be removed from your manager's
+        approval queue.</p>
+      <label style="display:block;font-size:0.78rem;font-weight:600;margin-bottom:6px;color:#334155;">Reason
+        (optional)</label>
+      <textarea id="wmReason" placeholder="e.g., Duplicate submission or rescheduled exam..."></textarea>
+      <div class="modal-actions">
+        <button class="btn-outline" onclick="closeWithdrawModal()">Cancel</button>
+        <button class="btn-danger" id="wmConfirmBtn" onclick="confirmWithdraw()">Confirm Withdraw</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="script.js?v=3"></script>
+</body>
+
+</html>
