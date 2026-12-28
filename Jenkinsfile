@@ -8,7 +8,7 @@ pipeline {
         // host.docker.internal lets the deployed container reach PostgreSQL & Ollama on Windows
         DB_URL         = 'jdbc:postgresql://host.docker.internal:5432/claimflow'
         DB_USERNAME    = 'postgres'
-        OLLAMA_URL     = 'http://localhost:11434'
+        OLLAMA_URL     = 'http://host.docker.internal:11434'
     }
 
     stages {
